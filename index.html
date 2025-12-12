@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Laura ✨</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #000;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 40px;
+            position: relative;
+        }
+
+        .gradient-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), 
+                        rgba(255, 107, 107, 0.15), 
+                        transparent 50%);
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .content {
+            max-width: 1000px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .big-text {
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 300;
+            line-height: 1.3;
+            margin-bottom: 60px;
+            letter-spacing: -0.02em;
+        }
+
+        .medium-text {
+            font-size: clamp(1.5rem, 4vw, 3rem);
+            font-weight: 300;
+            line-height: 1.5;
+            color: #ccc;
+            margin-bottom: 40px;
+            letter-spacing: -0.01em;
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, #ff6b6b, #ffb6c1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 400;
+        }
+
+        .hero {
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: clamp(5rem, 15vw, 12rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #fff 0%, #ffb6c1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeIn 1.5s ease;
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #666;
+            font-size: 0.9rem;
+            animation: bounce 2s infinite;
+        }
+
+        .interactive-zone {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.05), rgba(255, 182, 193, 0.05));
+            border: 1px solid rgba(255, 182, 193, 0.15);
+            border-radius: 30px;
+            padding: 80px 60px;
+            margin: 80px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .interactive-zone::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 182, 193, 0.1), transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .interactive-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .word-trigger {
+            display: inline-block;
+            cursor: pointer;
+            position: relative;
+            padding: 5px 10px;
+            margin: 0 5px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.2), rgba(255, 182, 193, 0.2));
+            border: 1px solid rgba(255, 182, 193, 0.3);
+        }
+
+        .word-trigger:hover {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.4), rgba(255, 182, 193, 0.4));
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3);
+        }
+
+        .reveal-box {
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            margin-top: 0;
+        }
+
+        .reveal-box.active {
+            max-height: 1000px;
+            opacity: 1;
+            margin-top: 60px;
+        }
+
+        .reveal-content {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 182, 193, 0.2);
+            border-radius: 20px;
+            padding: 50px;
+            font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+            line-height: 2;
+            color: #ddd;
+        }
+
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 1.5rem;
+            opacity: 0;
+            animation: floatUp 8s ease-in infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 0;
+                transform: translateY(100vh) rotate(0deg);
+            }
+            10% {
+                opacity: 0.3;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100vh) rotate(360deg);
+            }
+        }
+
+        .parallax-text {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s ease;
+        }
+
+        .parallax-text.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translate(-50%, 0); }
+            50% { transform: translate(-50%, 10px); }
+        }
+
+        @media (max-width: 768px) {
+            .section {
+                padding: 60px 20px;
+            }
+
+            .interactive-zone {
+                padding: 50px 30px;
+            }
+
+            .reveal-content {
+                padding: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="stars"></canvas>
+    <div class="gradient-overlay"></div>
+    <div class="floating-hearts" id="hearts"></div>
+
+    <section class="section hero">
+        <div class="content">
+            <h1 class="hero-title">Laura</h1>
+            <p class="medium-text">Tem algo que eu preciso te contar</p>
+        </div>
+        <div class="scroll-hint">↓ Continue explorando</div>
+    </section>
+
+    <section class="section">
+        <div class="content">
+            <p class="big-text parallax-text">
+                Sabe quando você conhece alguém e simplesmente <span class="highlight">tudo faz sentido?</span>
+            </p>
+            <p class="medium-text parallax-text">
+                É exatamente assim que me sinto quando estou com você. Como se cada conversa, cada momento, fosse exatamente onde eu deveria estar.
+            </p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="content">
+            <p class="big-text parallax-text">
+                Você criou algo raro comigo.
+            </p>
+            <p class="medium-text parallax-text">
+                Um espaço onde posso ser completamente genuíno, sem medo de julgamento, sem precisar filtrar o que penso ou sinto. Isso não acontece com qualquer pessoa, Laura. Na verdade, isso quase nunca acontece.
+            </p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="content">
+            <div class="interactive-zone">
+                <div class="interactive-content">
+                    <p class="medium-text">
+                        Tem três coisas que eu queria que você soubesse sobre como me sinto...
+                    </p>
+                    <p class="medium-text">
+                        Sobre <span class="word-trigger" onclick="reveal(1)">estar com você</span>, sobre <span class="word-trigger" onclick="reveal(2)">meus pensamentos</span>, e sobre <span class="word-trigger" onclick="reveal(3)">minhas vulnerabilidades</span>.
+                    </p>
+
+                    <div class="reveal-box" id="reveal1">
+                        <div class="reveal-content">
+                            <p>Estar com você é genuinamente o melhor momento do meu dia. Não importa se estamos falando sobre coisas profundas ou sobre as coisas mais aleatórias do mundo. <span class="highlight">Tudo parece ter valor quando é com você.</span></p>
+                            <p style="margin-top: 30px;">Você me faz querer ser alguém melhor, não por pressão ou expectativa, mas porque naturalmente me inspira. E eu amo isso, amo como você me faz sentir. Cada momento ao seu lado fica guardado de um jeito especial.</p>
+                        </div>
+                    </div>
+
+                    <div class="reveal-box" id="reveal2">
+                        <div class="reveal-content">
+                            <p>Eu penso muito em você, sabia? Mais do que você imagina. Penso em como você está, no que está fazendo, se está bem, se está feliz.</p>
+                            <p style="margin-top: 30px;"><span class="highlight">Você ocupa um espaço especial nos meus pensamentos</span>, e isso aconteceu de forma tão natural que nem percebi quando começou. Só sei que agora você está aqui, presente de uma forma que não consigo imaginar não estando mais.</p>
+                        </div>
+                    </div>
+
+                    <div class="reveal-box" id="reveal3">
+                        <div class="reveal-content">
+                            <p>Às vezes tenho medo, sabe? Medo de não conseguir retribuir tudo que você me faz sentir da forma que você merece. Tenho medo de te desapontar, de não ser suficiente, de você eventualmente se cansar de mim.</p>
+                            <p style="margin-top: 30px;">Tenho medo de te sufocar, de te deixar desconfortável, de me tornar desinteressante para você. <span class="highlight">Mas mesmo com esses medos, eu quero continuar tentando</span>, porque o que sinto por você vale cada receio, cada vulnerabilidade que compartilho. Você vale isso e muito mais.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="content">
+            <p class="big-text parallax-text">
+                No final das contas...
+            </p>
+            <p class="medium-text parallax-text">
+                O que eu queria mesmo te dizer é que <span class="highlight">você é especial para mim.</span> De um jeito que poucas pessoas são. Você me faz sentir coisas que eu não sabia que podia sentir, e isso é algo que não quero perder.
+            </p>
+            <p class="medium-text parallax-text" style="margin-top: 60px;">
+                Obrigado por ser você. Por me deixar confortável. Por fazer tudo parecer mais leve e ao mesmo tempo mais intenso. Por simplesmente existir no meu mundo.
+            </p>
+        </div>
+    </section>
+
+    <script>
+        // Starfield background
+        const canvas = document.getElementById('stars');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const stars = [];
+        for (let i = 0; i < 200; i++) {
+            stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: Math.random() * 2,
+                speed: Math.random() * 0.5
+            });
+        }
+
+        function animateStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#fff';
+            
+            stars.forEach(star => {
+                ctx.globalAlpha = Math.random() * 0.5 + 0.3;
+                ctx.fillRect(star.x, star.y, star.size, star.size);
+                
+                star.y += star.speed;
+                if (star.y > canvas.height) {
+                    star.y = 0;
+                    star.x = Math.random() * canvas.width;
+                }
+            });
+            
+            requestAnimationFrame(animateStars);
+        }
+
+        animateStars();
+
+        // Mouse gradient effect
+        document.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth) * 100;
+            const y = (e.clientY / window.innerHeight) * 100;
+            document.querySelector('.gradient-overlay').style.setProperty('--mouse-x', x + '%');
+            document.querySelector('.gradient-overlay').style.setProperty('--mouse-y', y + '%');
+        });
+
+        // Reveal functionality
+        let activeReveal = null;
+
+        function reveal(num) {
+            const box = document.getElementById('reveal' + num);
+            
+            if (activeReveal && activeReveal !== box) {
+                activeReveal.classList.remove('active');
+            }
+            
+            if (activeReveal === box) {
+                box.classList.remove('active');
+                activeReveal = null;
+            } else {
+                box.classList.add('active');
+                activeReveal = box;
+                createHearts();
+                
+                setTimeout(() => {
+                    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 100);
+            }
+        }
+
+        // Floating hearts
+        function createHearts() {
+            const container = document.getElementById('hearts');
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart';
+                    heart.textContent = ['💖', '✨', '💕', '🌸'][Math.floor(Math.random() * 4)];
+                    heart.style.left = Math.random() * 100 + '%';
+                    heart.style.animationDelay = Math.random() * 2 + 's';
+                    container.appendChild(heart);
+                    
+                    setTimeout(() => heart.remove(), 8000);
+                }, i * 150);
+            }
+        }
+
+        // Scroll reveal
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.2 });
+
+        document.querySelectorAll('.parallax-text').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Resize handler
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Initial hearts
+        setTimeout(createHearts, 1000);
+    </script>
+</body>
+</html>
